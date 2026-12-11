@@ -27,6 +27,8 @@
   --pull-gradient: linear-gradient(135deg, #2e86c1 0%, #1b4f72 100%);
   --cardio-gradient: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
   --run-gradient: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%);
+  --legs-gradient: linear-gradient(135deg, #16a085 0%, #0e6655 100%);
+  --accent-teal: #16a085;
   --rest-gradient: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
 
   --radius-sm: 6px;
@@ -244,6 +246,8 @@ body {
 .day-card.type-pull { border-left-color: var(--accent-blue); }
 .day-card.type-cardio { border-left-color: var(--accent-green); }
 .day-card.type-run { border-left-color: var(--accent-purple); }
+.day-card.type-legs { border-left-color: var(--accent-teal); }
+.day-card.clickable { cursor: pointer; }
 
 .day-name {
   font-weight: 700;
@@ -280,6 +284,7 @@ body {
 .day-card.type-pull .day-emoji { background: rgba(46, 134, 193, 0.15); }
 .day-card.type-cardio .day-emoji { background: rgba(39, 174, 96, 0.15); }
 .day-card.type-run .day-emoji { background: rgba(142, 68, 173, 0.15); }
+.day-card.type-legs .day-emoji { background: rgba(22, 160, 133, 0.15); }
 .day-card.type-rest .day-emoji { background: rgba(85, 91, 105, 0.1); }
 
 .day-info h4 {
@@ -307,6 +312,7 @@ body {
 .day-card.type-pull .day-badge { background: rgba(46,134,193,0.15); color: var(--accent-blue); }
 .day-card.type-cardio .day-badge { background: rgba(39,174,96,0.15); color: var(--accent-green); }
 .day-card.type-run .day-badge { background: rgba(142,68,173,0.15); color: var(--accent-purple); }
+.day-card.type-legs .day-badge { background: rgba(22,160,133,0.15); color: var(--accent-teal); }
 .day-card.type-rest .day-badge { background: rgba(85,91,105,0.1); color: var(--text-muted); }
 
 /* Today highlight */
@@ -348,6 +354,7 @@ body {
 .legend-dot.pull { background: var(--accent-blue); }
 .legend-dot.cardio { background: var(--accent-green); }
 .legend-dot.run { background: var(--accent-purple); }
+.legend-dot.legs { background: var(--accent-teal); }
 
 /* =============================================
    CARNET — WORKOUT LOG
@@ -400,6 +407,12 @@ body {
 
 .carnet-tab.active[data-session="tirage"] {
   background: var(--pull-gradient);
+  color: #fff;
+  font-weight: 600;
+}
+
+.carnet-tab.active[data-session="jambes"] {
+  background: var(--legs-gradient);
   color: #fff;
   font-weight: 600;
 }
@@ -466,6 +479,14 @@ body {
 
 .push-banner { background: var(--push-gradient); }
 .pull-banner { background: var(--pull-gradient); }
+.legs-banner { background: var(--legs-gradient); }
+
+.progression-rule {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
 
 /* Exercises list */
 .exercises-list {
