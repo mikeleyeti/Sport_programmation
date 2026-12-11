@@ -105,6 +105,29 @@ hors-ligne. Le bouton **« Actualiser »** force un rechargement depuis le Sheet
 > (re)déployé avec la dernière version d'`apps-script.gs` (endpoint `sessions`).
 > La qualité des courbes de charge dépend de la saisie des charges dans le Carnet.
 
+## Import automatique depuis Lyfta
+
+Les séances notées dans **Lyfta** peuvent être ajoutées automatiquement dans
+l'onglet `Séances` du Sheet (une ligne par série de travail, échauffements exclus) :
+l'onglet **Progression** de l'appli les affiche alors avec les autres. Tout se passe
+dans `apps-script.gs`, la clé API n'apparaît ni dans le code ni dans l'appli.
+
+1. Colle la dernière version d'`apps-script.gs` dans l'éditeur Apps Script.
+2. Génère une clé sur `my.lyfta.app/community/api`.
+3. ⚙️ **Paramètres du projet → Propriétés du script → Ajouter** :
+   `LYFTA_API_KEY` = ta clé.
+4. Exécute **`reprendreHistoriqueLyfta`** une fois : toutes les séances Lyfta sont
+   importées (autorise l'accès externe à la première exécution).
+5. Exécute **`installerImportQuotidien`** une fois : `importLyfta` tournera chaque
+   soir vers 22 h et ajoutera les nouvelles séances (fenêtre des 21 derniers jours).
+
+Les séances déjà importées sont mémorisées (propriété `LYFTA_IMPORTED_IDS`) :
+relancer ne crée pas de doublon. Les lignes importées ont `lyfta:<id>` dans la
+colonne Horodatage et `Lyfta` comme machine ; la colonne « Reps cible » contient les
+répétitions réellement faites. Les exercices de cardio sont ignorés (suivis par
+Garmin). Pour éviter les doublons, ne note pas la même séance dans Lyfta **et**
+dans le carnet de l'appli.
+
 ## Mise à jour du programme (déc. 2026)
 
 Le catalogue intégré (`app.js`) et `seedCatalogue()` (`apps-script.gs`) contiennent
