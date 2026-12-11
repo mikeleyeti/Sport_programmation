@@ -253,3 +253,179 @@ function seedCatalogue() {
   sheet.setFrozenRows(1);
   sheet.getRange(2, 1, data.length, CATALOG_HEADERS.length).setValues(data);
 }
+
+// =====================================================================
+// IMPORT LYFTA → onglet "Séances"
+// =====================================================================
+// Les séances notées dans Lyfta sont ajoutées automatiquement dans l'onglet
+// "Séances" (une ligne par série de travail), au même format que le carnet :
+// l'onglet Progression de l'appli les affiche avec les autres.
+//
+// INSTALLATION (une seule fois) :
+//  1. Lyfta → my.lyfta.app/community/api → génère une clé API.
+//  2. Éditeur Apps Script → ⚙️ Paramètres du projet → Propriétés du script
+//     → Ajouter : nom  LYFTA_API_KEY   valeur  <ta clé>   → Enregistrer.
+//     (La clé n'est jamais écrite dans le code ni dans l'appli publique.)
+//  3. Choisis la fonction "reprendreHistoriqueLyfta" → ▶ Exécuter
+//     (autorise l'accès externe la 1re fois) : importe toutes tes séances.
+//  4. Choisis "installerImportQuotidien" → ▶ Exécuter : l'import tourne
+//     ensuite tout seul chaque soir (vers 22 h).
+// Les séances déjà importées sont mémorisées : relancer ne crée pas de doublon.
+// Évite de noter une même séance à la fois dans Lyfta et dans le carnet.
+// =====================================================================
+
+var LYFTA_BASE = "https://my.lyfta.app";
+var LYFTA_DONE_PROP = "LYFTA_IMPORTED_IDS";
+
+// Exercices Lyfta (id) → [nom dans l'appli, groupe musculaire].
+// Les noms reprennent ceux du catalogue pour que les courbes se rejoignent.
+var LYFTA_EXOS = {
+  58: ["Tirage vertical (Lat Pulldown)", "Dos (largeur)"],
+  2434: ["Tirage unilatéral élastique", "Dos (largeur)"],
+  347: ["Rowing machine assis", "Dos (épaisseur)"],
+  76: ["Tirage horizontal poulie basse", "Dos (épaisseur)"],
+  1743: ["Rowing haltère unilatéral", "Dos (épaisseur)"],
+  4789: ["Superman row (serviette)", "Dos (épaisseur)"],
+  27701: ["Face pull (corde)", "Épaules postérieures"],
+  177: ["Shrugs", "Trapèzes"],
+  217: ["Curl pupitre machine", "Biceps"],
+  134: ["Curl marteau haltères", "Biceps"],
+  2328: ["Hyperextension 45°", "Lombaires"],
+  31555: ["Développé couché barre", "Pectoraux"],
+  1476: ["Développé couché barre", "Pectoraux"],
+  3407: ["Chest press poulie", "Pectoraux"],
+  136: ["Développé incliné haltères", "Pectoraux supérieurs"],
+  275: ["Pec deck (Butterfly)", "Pectoraux (isolation)"],
+  371: ["Développé épaules machine", "Épaules"],
+  176: ["Développé épaules haltères", "Épaules"],
+  1643: ["Élévations latérales poulie", "Épaules (côté)"],
+  107: ["Triceps poulie haute (pushdown)", "Triceps"],
+  57: ["Extension triceps alternée poulie", "Triceps"],
+  3622: ["Hack squat", "Quadriceps"],
+  236: ["Presse à cuisses 45°", "Quadriceps"],
+  212: ["Leg extension", "Quadriceps (isolation)"],
+  1883: ["Soulevé de terre jambes tendues haltères", "Ischios"],
+  213: ["Leg curl allongé", "Ischios (isolation)"],
+  3409: ["Hip thrust machine", "Fessiers"],
+  27126: ["Hip thrust haltère", "Fessiers"],
+  220: ["Abduction hanche machine", "Fessiers"],
+  221: ["Adduction hanche machine", "Adducteurs"],
+  218: ["Mollets assis machine", "Mollets"],
+  1727: ["Dead bug", "Gainage"],
+  1914: ["Gainage (planche)", "Gainage"],
+  2165: ["Gainage latéral", "Gainage"]
+};
+
+// Import des séances des 21 derniers jours (lancé chaque soir par le déclencheur).
+function importLyfta() {
+  var from = new Date();
+  from.setDate(from.getDate() - 21);
+  return importLyfta_(Utilities.formatDate(from, Session.getScriptTimeZone(), "yyyy-MM-dd"));
+}
+
+// Reprise de tout l'historique Lyfta (à lancer une fois à la main).
+function reprendreHistoriqueLyfta() {
+  return importLyfta_(null);
+}
+
+// Installe (ou réinstalle) le déclencheur quotidien de importLyfta.
+function installerImportQuotidien() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === "importLyfta") ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger("importLyfta").timeBased().everyDays(1).atHour(22).create();
+}
+
+function importLyfta_(fromDate) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error("Un import est déjà en cours.");
+  try {
+    var key = PropertiesService.getScriptProperties().getProperty("LYFTA_API_KEY");
+    if (!key) throw new Error("Ajoute la propriété de script LYFTA_API_KEY (voir les instructions en haut de cette section).");
+
+    var props = PropertiesService.getScriptProperties();
+    var done = JSON.parse(props.getProperty(LYFTA_DONE_PROP) || "[]");
+    var doneSet = {};
+    done.forEach(function (id) { doneSet[id] = true; });
+
+    var workouts = fetchLyftaWorkouts_(key, fromDate);
+    // Les plus anciennes d'abord, pour garder l'onglet dans l'ordre chronologique.
+    workouts.sort(function (a, b) { return String(a.workout_perform_date).localeCompare(String(b.workout_perform_date)); });
+
+    var rows = [], imported = 0;
+    workouts.forEach(function (w) {
+      var id = String(w.id);
+      if (doneSet[id]) return;
+      var wRows = lyftaWorkoutRows_(w);
+      if (wRows.length) { rows = rows.concat(wRows); imported++; }
+      doneSet[id] = true; done.push(id);
+    });
+
+    if (rows.length) {
+      var sheet = getSheet_();
+      sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
+    }
+    props.setProperty(LYFTA_DONE_PROP, JSON.stringify(done));
+    var result = { status: "ok", seances: imported, lignes: rows.length, lues: workouts.length };
+    console.log(JSON.stringify(result));
+    return result;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function fetchLyftaWorkouts_(key, fromDate) {
+  var all = [], page = 1, totalPages = 1;
+  do {
+    var url = LYFTA_BASE + "/api/v1/workouts?limit=100&page=" + page + (fromDate ? "&from=" + fromDate : "");
+    var res = UrlFetchApp.fetch(url, {
+      headers: { Authorization: "Bearer " + key, Accept: "application/json" },
+      muteHttpExceptions: true
+    });
+    var code = res.getResponseCode();
+    if (code === 401) throw new Error("Clé Lyfta refusée : vérifie la propriété LYFTA_API_KEY.");
+    if (code !== 200) throw new Error("Lyfta a répondu " + code + " : " + res.getContentText().slice(0, 200));
+    var data = JSON.parse(res.getContentText());
+    all = all.concat(data.workouts || []);
+    totalPages = Number(data.total_pages) || 1;
+    page++;
+  } while (page <= totalPages);
+  return all;
+}
+
+// Nom de séance Lyfta → libellé du carnet.
+function lyftaSessionLabel_(title) {
+  var t = String(title || "").toLowerCase();
+  if (/back|pull|tirage|dos/.test(t)) return "Tirage";
+  if (/chest|push|pouss|pec/.test(t)) return "Poussée";
+  if (/leg|jambe/.test(t)) return "Jambes";
+  if (/cardio/.test(t)) return "Cardio";
+  return String(title || "Lyfta");
+}
+
+// Une séance Lyfta → lignes de l'onglet "Séances" (séries de travail seulement).
+function lyftaWorkoutRows_(w) {
+  var rows = [];
+  var date = String(w.workout_perform_date || "").slice(0, 10);
+  var session = lyftaSessionLabel_(w.title);
+  var stamp = "lyfta:" + w.id;
+  var num = 0;
+  (w.exercises || []).forEach(function (e) {
+    var type = String(e.exercise_type || "");
+    if (/distance/.test(type)) return; // cardio : suivi par Garmin
+    var info = LYFTA_EXOS[Number(e.exercise_id)] || [String(e.excercise_name || "").trim(), "Autre"];
+    var sets = (e.sets || []).filter(function (s) { return String(s.set_type_id) !== "1"; }); // sans échauffement
+    if (!sets.length) return;
+    num++;
+    sets.forEach(function (s, i) {
+      var weight = parseFloat(s.weight);
+      var reps = s.reps != null && s.reps !== "" ? String(s.reps) : (s.duration ? String(s.duration) : "");
+      rows.push([
+        stamp, date, session, num, info[1], info[0], "Lyfta", "",
+        reps, i + 1, "Oui",
+        weight > 0 ? String(weight).replace(".", ",") + " kg" : "PDC"
+      ]);
+    });
+  });
+  return rows;
+}
