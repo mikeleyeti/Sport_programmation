@@ -4,22 +4,29 @@ Application web de suivi de programme sportif : planning hebdomadaire et carnet 
 
 ## Profil
 
-- 43 ans, 68 kg
-- Objectifs : remise en forme, perte de poids, musculation haut du corps
-- Machines : Technogym Selection Line
-- FCmax : 200 bpm
+- 45 ans (né en 1981), ~72 kg (balance Garmin, déc. 2026)
+- Objectif : recomposition — prise de muscle + perte de masse grasse
+- Santé : bas du dos et épaules en amélioration (rester léger sur le soulevé de terre jambes tendues) · tension du psoas droit (pas de relevés de jambes ni de crunchs, voir la routine matinale)
+- FCmax : 200 bpm (194 observés)
 
 ## Planning hebdomadaire
 
+Programme « PPL — Semaine équilibrée », identique à la collection Lyfta du même nom.
+
 | Jour | Séance |
 |------|--------|
-| Lundi | 💤 Repos |
-| Mardi | 🚣 Salle 1 — Cardio doux (rameur/vélo/elliptique) |
-| Mercredi | 🏋️ Salle 2 — Poussée |
-| Jeudi | 🏃 Footing 1 — Endurance fondamentale |
-| Vendredi | 💤 Repos |
-| Samedi | 🏋️ Salle 3 — Tirage |
-| Dimanche | 🏃 Footing 2 — Sortie longue |
+| Lundi | 🏋️ Salle — Tirage (dos, arrière d'épaule, biceps, lombaires) + 15 min vélo |
+| Mardi | 🚶 Récup active — routine matinale + 8 000-10 000 pas |
+| Mercredi | 🏋️ Salle — Poussée (pectoraux, épaules, triceps) + 15 min vélo |
+| Jeudi | 🚶 Récup active — routine matinale + 8 000-10 000 pas |
+| Vendredi | 🚣 Salle — Cardio doux (rameur 15' · vélo 15' · elliptique 10', FC 140-155) |
+| Samedi | 🦵 Salle — Jambes & gainage |
+| Dimanche | 🌲 Optionnel — footing course/marche < 150 bpm, natation ou vélo/rando |
+
+**Progression** : rester dans la fourchette de répétitions (8-12 en général) ; quand
+toutes les séries atteignent le haut de la fourchette → +2,5 kg (haut du corps) /
++5 kg (jambes) la séance suivante. Dans le carnet, `charge_s12` est la charge
+actuelle et `charge_s34` le prochain palier.
 
 ## Fonctionnalités
 
@@ -68,7 +75,7 @@ peut être géré directement dans le Google Sheet, dans un onglet **`Catalogue`
    la liste en haut, puis clique **▶ Exécuter** (autorise l'accès la 1re fois).
    → l'onglet `Catalogue` est créé et pré-rempli.
 2. Édite librement cet onglet pour **ajouter / modifier / supprimer** des
-   exercices. Colonnes : `id`, `categorie` (`poussee`, `tirage` ou `both`),
+   exercices. Colonnes : `id`, `categorie` (`poussee`, `tirage`, `jambes` ou `both`),
    `groupe`, `nom`, `machine`, `muscle`, `sets`, `reps`, `charge_s12`,
    `charge_s34`, `repos`, `conseils`.
    - L'`id` doit être **unique** (sans espace, ex. `chest-press-2`).
@@ -97,6 +104,17 @@ hors-ligne. Le bouton **« Actualiser »** force un rechargement depuis le Sheet
 > Nécessite que `GOOGLE_SHEET_URL` soit configuré et que le script soit
 > (re)déployé avec la dernière version d'`apps-script.gs` (endpoint `sessions`).
 > La qualité des courbes de charge dépend de la saisie des charges dans le Carnet.
+
+## Mise à jour du programme (déc. 2026)
+
+Le catalogue intégré (`app.js`) et `seedCatalogue()` (`apps-script.gs`) contiennent
+le programme « PPL — Semaine équilibrée ». Si l'onglet `Catalogue` du Sheet existe
+déjà, il garde la priorité pour ses exercices (anciennes charges) : pour récupérer
+les nouvelles charges, vide l'onglet `Catalogue` (en gardant ou non l'en-tête), colle
+la nouvelle version d'`apps-script.gs` puis relance `seedCatalogue`. Les exercices
+absents de l'onglet (séance Jambes notamment) sont de toute façon ajoutés depuis le
+catalogue intégré. Au premier lancement de cette version, les compositions
+personnalisées mémorisées dans le navigateur sont réinitialisées.
 
 ## Déploiement GitHub Pages
 

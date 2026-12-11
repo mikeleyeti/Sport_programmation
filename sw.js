@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reprise-v6';
+const CACHE_NAME = 'reprise-v7';
 const ASSETS = [
   './',
   './index.html',

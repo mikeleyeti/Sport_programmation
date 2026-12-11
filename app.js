@@ -3,15 +3,24 @@
    ============================================= */
 
 // ---- PLANNING DATA ----
+// Programme « PPL — Semaine équilibrée » (identique à la collection Lyfta).
+// Objectif : recomposition (prise de muscle + perte de gras).
 const PLANNING = [
-  { day: 0, label: "Lundi", type: "rest", emoji: "🚶", title: "Marche + routine matinale", detail: "Routine matinale (10 min) · Marche 30 min dans la journée · Récup active" },
-  { day: 1, label: "Mardi", type: "cardio", emoji: "🏊", title: "Natation — décharge complète", detail: "30-40 min · Dos crawlé en priorité, crawl si à l'aise · PAS de brasse (cambrure)" },
-  { day: 2, label: "Mercredi", type: "push", emoji: "🏋️", title: "Salle 1 — Poussée (adaptée)", detail: "Pectoraux · Épaules · Triceps · ⚠️ Éviter développé debout et exos en charge axiale" },
-  { day: 3, label: "Jeudi", type: "cardio", emoji: "🏊", title: "Natation ou vélo home-trainer", detail: "30-40 min · Position droite sur vélo · Sans à-coups · Zéro impact" },
-  { day: 4, label: "Vendredi", type: "rest", emoji: "🚶", title: "Marche + routine matinale", detail: "Routine matinale (10 min) · Marche 30 min · Éviter position assise prolongée" },
-  { day: 5, label: "Samedi", type: "pull", emoji: "🏋️", title: "Salle 2 — Tirage (adaptée)", detail: "Dos · Biceps · Gainage · ⚠️ Éviter rowing barre penché et soulevé de terre" },
-  { day: 6, label: "Dimanche", type: "run", emoji: "🚶", title: "Marche longue en nature", detail: "45-60 min · Terrain souple (forêt, chemins) · Allure confortable · Chaussures qui amortissent" },
+  { day: 0, label: "Lundi", type: "pull", emoji: "🏋️", title: "Salle — Tirage", detail: "Dos · Arrière d'épaule · Biceps · Lombaires · + finisseur 15 min vélo/elliptique (FC 130-145)", session: "tirage" },
+  { day: 1, label: "Mardi", type: "rest", emoji: "🚶", title: "Récup active", detail: "Routine matinale (10 min) · Marche 8 000-10 000 pas" },
+  { day: 2, label: "Mercredi", type: "push", emoji: "🏋️", title: "Salle — Poussée", detail: "Pectoraux · Épaules · Triceps · + finisseur 15 min vélo/elliptique (FC 130-145)", session: "poussee" },
+  { day: 3, label: "Jeudi", type: "rest", emoji: "🚶", title: "Récup active", detail: "Routine matinale (10 min) · Marche 8 000-10 000 pas" },
+  { day: 4, label: "Vendredi", type: "cardio", emoji: "🚣", title: "Salle — Cardio doux", detail: "Rameur 15' · Vélo 15' · Elliptique 10' · FC 140-155 (tu peux parler) · Rester modéré" },
+  { day: 5, label: "Samedi", type: "legs", emoji: "🦵", title: "Salle — Jambes & gainage", detail: "Quadriceps · Ischios · Fessiers · Mollets · Gainage (sans relevés de jambes ni crunchs)", session: "jambes" },
+  { day: 6, label: "Dimanche", type: "run", emoji: "🌲", title: "Activité libre (optionnelle)", detail: "Footing course/marche < 150 bpm · ou natation 30-45' · ou vélo/rando" },
 ];
+
+// Règle de progression affichée dans le carnet.
+const PROGRESSION_RULE = "Rester dans la fourchette de reps. Quand toutes les séries atteignent le haut de la fourchette : +2,5 kg (haut du corps) / +5 kg (jambes) la séance suivante.";
+
+// Version du programme : quand elle change, les compositions personnalisées
+// mémorisées dans le navigateur sont réinitialisées sur le nouveau programme.
+const PROGRAM_VERSION = "2026-12-ppl-equilibre";
 
 // ---- CATALOGUE D'EXERCICES (repli intégré) ----
 // Chaque exercice appartient à une catégorie (poussee / tirage / both) et à un
@@ -21,58 +30,58 @@ const PLANNING = [
 // le Google Sheet, il est chargé et remplace celui-ci (voir loadCatalog).
 const CATALOG_DEFAULT = [
   // ===== POUSSÉE =====
-  // Pectoraux
-  { id: "chest-press", categorie: "poussee", groupe: "Pectoraux", name: "Développé couché machine", machine: "Technogym Selection Chest Press", muscle: "Pectoraux", sets: 3, reps: "12", charge_s12: "35 kg", charge_s34: "45 kg", repos: "1'30", tips: "Descente contrôlée (2s) · Omoplates serrées" },
-  { id: "chest-press-db", categorie: "poussee", groupe: "Pectoraux", name: "Développé couché haltères", machine: "Banc plat + haltères", muscle: "Pectoraux", sets: 3, reps: "12", charge_s12: "18 kg", charge_s34: "22 kg", repos: "1'30", tips: "Coudes ~45° · Descente 2s · Ne pas rebondir" },
+  { id: "bench-press-bar", categorie: "poussee", groupe: "Pectoraux", name: "Développé couché barre", machine: "Banc plat + barre", muscle: "Pectoraux · Triceps", sets: 3, reps: "8-12", charge_s12: "42,5 kg", charge_s34: "45 kg", repos: "2'00", tips: "Échauffement 20 kg × 12 · Omoplates serrées · Pieds au sol" },
+  { id: "chest-press", categorie: "poussee", groupe: "Pectoraux", name: "Développé couché machine", machine: "Technogym Selection Chest Press", muscle: "Pectoraux", sets: 3, reps: "8-12", charge_s12: "35 kg", charge_s34: "40 kg", repos: "1'30", tips: "Descente contrôlée (2s) · Omoplates serrées" },
+  { id: "chest-press-db", categorie: "poussee", groupe: "Pectoraux", name: "Développé couché haltères", machine: "Banc plat + haltères", muscle: "Pectoraux", sets: 3, reps: "8-12", charge_s12: "18 kg", charge_s34: "20 kg", repos: "1'30", tips: "Coudes ~45° · Descente 2s · Ne pas rebondir" },
   { id: "pushups", categorie: "poussee", groupe: "Pectoraux", name: "Pompes", machine: "Poids du corps (tapis)", muscle: "Pectoraux · Triceps", sets: 3, reps: "max", charge_s12: "PDC", charge_s34: "PDC", repos: "1'00", tips: "Gainage · Amplitude complète · Coudes près du corps" },
-
-  // Pectoraux supérieurs
-  { id: "incline-press", categorie: "poussee", groupe: "Pectoraux supérieurs", name: "Développé couché incliné machine", machine: "Technogym Selection Incline Chest Press", muscle: "Pectoraux supérieurs · Deltoïdes antérieurs", sets: 3, reps: "12", charge_s12: "25 kg", charge_s34: "35 kg", repos: "1'30", tips: "Dos plaqué · Mouvement sous la ligne des épaules" },
-  { id: "incline-press-db", categorie: "poussee", groupe: "Pectoraux supérieurs", name: "Développé incliné haltères", machine: "Banc incliné (30-45°) + haltères", muscle: "Pectoraux supérieurs", sets: 3, reps: "12", charge_s12: "14 kg", charge_s34: "18 kg", repos: "1'30", tips: "Banc à 30-45° · Contrôle de la descente" },
-
-  // Pectoraux (isolation)
-  { id: "pec-fly", categorie: "poussee", groupe: "Pectoraux (isolation)", name: "Pec-fly machine (Butterfly)", machine: "Technogym Selection Pectoral Machine", muscle: "Pectoraux (isolation)", sets: 3, reps: "12", charge_s12: "25 kg", charge_s34: "30 kg", repos: "1'15", tips: "Mouvement lent · Ne pas claquer les poignées" },
-  { id: "cable-crossover", categorie: "poussee", groupe: "Pectoraux (isolation)", name: "Écarté à la poulie (crossover)", machine: "Poulie vis-à-vis", muscle: "Pectoraux (isolation)", sets: 3, reps: "12", charge_s12: "10 kg", charge_s34: "15 kg", repos: "1'15", tips: "Léger buste en avant · Serrer les pecs en fin" },
-
-  // Épaules
-  { id: "lat-raise-db", categorie: "poussee", groupe: "Épaules", name: "Élévations latérales haltères", machine: "Haltères Technogym (rack libre)", muscle: "Deltoïdes moyens", sets: 3, reps: "15", charge_s12: "6 kg", charge_s34: "8 kg", repos: "1'00", tips: "Monter jusqu'à l'horizontale max · Pas d'élan" },
-  { id: "shoulder-press", categorie: "poussee", groupe: "Épaules", name: "Développé épaules machine", machine: "Technogym Selection Shoulder Press", muscle: "Deltoïdes · Triceps", sets: 3, reps: "12", charge_s12: "20 kg", charge_s34: "30 kg", repos: "1'30", tips: "Ne pas cambrer · Amplitude contrôlée" },
-  { id: "lat-raise-cable", categorie: "poussee", groupe: "Épaules", name: "Élévations latérales poulie", machine: "Poulie basse (poignée)", muscle: "Deltoïdes moyens", sets: 3, reps: "15", charge_s12: "5 kg", charge_s34: "7 kg", repos: "1'00", tips: "Bras quasi tendu · Tempo lent · Un bras à la fois" },
-
-  // Triceps
-  { id: "triceps-rope", categorie: "poussee", groupe: "Triceps", name: "Triceps poulie haute (corde)", machine: "Technogym Selection Poulie", muscle: "Triceps", sets: 3, reps: "12", charge_s12: "20 kg", charge_s34: "25 kg", repos: "1'00", tips: "Coudes collés au corps · Écarter la corde en bas" },
+  { id: "incline-press-db", categorie: "poussee", groupe: "Pectoraux supérieurs", name: "Développé incliné haltères", machine: "Banc incliné (30-45°) + haltères", muscle: "Pectoraux supérieurs", sets: 3, reps: "8-12", charge_s12: "20 kg", charge_s34: "22 kg", repos: "1'30", tips: "Banc à 30-45° · Contrôle de la descente" },
+  { id: "incline-press", categorie: "poussee", groupe: "Pectoraux supérieurs", name: "Développé couché incliné machine", machine: "Technogym Selection Incline Chest Press", muscle: "Pectoraux supérieurs · Deltoïdes antérieurs", sets: 3, reps: "8-12", charge_s12: "25 kg", charge_s34: "30 kg", repos: "1'30", tips: "Dos plaqué · Mouvement sous la ligne des épaules" },
+  { id: "pec-fly", categorie: "poussee", groupe: "Pectoraux (isolation)", name: "Pec deck (Butterfly)", machine: "Technogym Selection Pectoral Machine", muscle: "Pectoraux (isolation)", sets: 3, reps: "12", charge_s12: "30 kg", charge_s34: "32,5 kg", repos: "1'00", tips: "Mouvement lent · Ne pas claquer les poignées · Charge de départ à ajuster" },
+  { id: "cable-crossover", categorie: "poussee", groupe: "Pectoraux (isolation)", name: "Écarté à la poulie (crossover)", machine: "Poulie vis-à-vis", muscle: "Pectoraux (isolation)", sets: 3, reps: "12", charge_s12: "10 kg", charge_s34: "12,5 kg", repos: "1'00", tips: "Léger buste en avant · Serrer les pecs en fin" },
+  { id: "shoulder-press", categorie: "poussee", groupe: "Épaules", name: "Développé épaules machine", machine: "Technogym Selection Shoulder Press", muscle: "Deltoïdes · Triceps", sets: 3, reps: "8-12", charge_s12: "25 kg", charge_s34: "27,5 kg", repos: "1'30", tips: "Assis, dos plaqué · Ne pas cambrer · Amplitude contrôlée" },
+  { id: "lat-raise-cable", categorie: "poussee", groupe: "Épaules (côté)", name: "Élévations latérales poulie", machine: "Poulie basse (poignée)", muscle: "Deltoïdes moyens", sets: 3, reps: "12-15", charge_s12: "5 kg", charge_s34: "7,5 kg", repos: "1'00", tips: "Bras quasi tendu · Tempo lent · Un bras à la fois" },
+  { id: "lat-raise-db", categorie: "poussee", groupe: "Épaules (côté)", name: "Élévations latérales haltères", machine: "Haltères (rack libre)", muscle: "Deltoïdes moyens", sets: 3, reps: "12-15", charge_s12: "6 kg", charge_s34: "8 kg", repos: "1'00", tips: "Jusqu'à l'horizontale max · Pas d'élan" },
+  { id: "triceps-rope", categorie: "poussee", groupe: "Triceps", name: "Triceps poulie haute (pushdown)", machine: "Poulie haute (barre en V ou corde)", muscle: "Triceps", sets: 3, reps: "8-12", charge_s12: "20 kg", charge_s34: "22,5 kg", repos: "1'00", tips: "Coudes collés au corps · Extension complète" },
+  { id: "triceps-alt-ext", categorie: "poussee", groupe: "Triceps", name: "Extension triceps alternée poulie", machine: "Poulie haute (poignée)", muscle: "Triceps", sets: 3, reps: "12", charge_s12: "7,5 kg", charge_s34: "10 kg", repos: "1'00", tips: "Un bras à la fois · Coude fixe" },
   { id: "dips-machine", categorie: "poussee", groupe: "Triceps", name: "Dips machine", machine: "Technogym Selection Dip", muscle: "Triceps · Pectoraux bas", sets: 3, reps: "12", charge_s12: "30 kg", charge_s34: "40 kg", repos: "1'15", tips: "Buste droit pour cibler les triceps" },
   { id: "triceps-overhead", categorie: "poussee", groupe: "Triceps", name: "Extension nuque haltère", machine: "Haltère (2 mains)", muscle: "Triceps (longue portion)", sets: 3, reps: "12", charge_s12: "10 kg", charge_s34: "12 kg", repos: "1'00", tips: "Coudes fixes vers l'avant · Amplitude complète" },
-
   // ===== TIRAGE =====
-  // Dos (largeur)
-  { id: "lat-pulldown", categorie: "tirage", groupe: "Dos (largeur)", name: "Tirage vertical (Lat Pulldown)", machine: "Technogym Selection Lat Machine", muscle: "Grand dorsal · Biceps", sets: 3, reps: "12", charge_s12: "40 kg", charge_s34: "50 kg", repos: "1'30", tips: "Tirer vers la poitrine · PAS derrière la nuque" },
-  { id: "assisted-pullup", categorie: "tirage", groupe: "Dos (largeur)", name: "Tractions assistées machine", machine: "Technogym Selection Assisted Pull-up", muscle: "Grand dorsal", sets: 3, reps: "10", charge_s12: "assist. -30 kg", charge_s34: "assist. -20 kg", repos: "1'30", tips: "Amplitude complète · Contrôle de la descente" },
-
-  // Dos (épaisseur)
-  { id: "seated-row", categorie: "tirage", groupe: "Dos (épaisseur)", name: "Rowing machine assis", machine: "Technogym Selection Seated Row", muscle: "Dos (épaisseur)", sets: 3, reps: "12", charge_s12: "35 kg", charge_s34: "45 kg", repos: "1'30", tips: "Poitrine contre le support · Contrôler le retour" },
-  { id: "low-row", categorie: "tirage", groupe: "Dos (épaisseur)", name: "Tirage horizontal poulie basse", machine: "Technogym Selection Low Row", muscle: "Rhomboïdes · Trapèzes", sets: 3, reps: "12", charge_s12: "30 kg", charge_s34: "35 kg", repos: "1'15", tips: "Buste fixe · Tirer vers le nombril · Serrer 1s en fin" },
-  { id: "row-db", categorie: "tirage", groupe: "Dos (épaisseur)", name: "Rowing haltère unilatéral", machine: "Banc + haltère", muscle: "Dos (épaisseur)", sets: 3, reps: "12/bras", charge_s12: "16 kg", charge_s34: "20 kg", repos: "1'15", tips: "Dos plat · Tirer vers la hanche · Un bras à la fois" },
-
-  // Épaules postérieures
+  { id: "lat-pulldown", categorie: "tirage", groupe: "Dos (largeur)", name: "Tirage vertical (Lat Pulldown)", machine: "Technogym Selection Lat Machine", muscle: "Grand dorsal · Biceps", sets: 3, reps: "8-12", charge_s12: "52,5 kg", charge_s34: "55 kg", repos: "2'00", tips: "Échauffement 30 kg × 12 · Tirer vers la poitrine · PAS derrière la nuque" },
+  { id: "assisted-pullup", categorie: "tirage", groupe: "Dos (largeur)", name: "Tractions assistées machine", machine: "Technogym Selection Assisted Pull-up", muscle: "Grand dorsal", sets: 3, reps: "8-10", charge_s12: "assist. -30 kg", charge_s34: "assist. -25 kg", repos: "1'30", tips: "Amplitude complète · Contrôle de la descente" },
+  { id: "seated-row", categorie: "tirage", groupe: "Dos (épaisseur)", name: "Rowing machine assis", machine: "Technogym Selection Seated Row", muscle: "Dos (épaisseur)", sets: 3, reps: "8-12", charge_s12: "52,5 kg", charge_s34: "55 kg", repos: "1'30", tips: "Poitrine contre le support · Contrôler le retour" },
+  { id: "row-db", categorie: "tirage", groupe: "Dos (épaisseur)", name: "Rowing haltère unilatéral", machine: "Banc + haltère", muscle: "Dos (épaisseur)", sets: 3, reps: "10/bras", charge_s12: "16 kg", charge_s34: "18 kg", repos: "1'30", tips: "Main et genou sur le banc · Dos plat · Tirer vers la hanche · Charge à ajuster" },
+  { id: "low-row", categorie: "tirage", groupe: "Dos (épaisseur)", name: "Tirage horizontal poulie basse", machine: "Technogym Selection Low Row", muscle: "Rhomboïdes · Trapèzes", sets: 3, reps: "8-12", charge_s12: "50 kg", charge_s34: "52,5 kg", repos: "1'30", tips: "Buste fixe · Tirer vers le nombril · Serrer 1s en fin" },
+  { id: "face-pull", categorie: "tirage", groupe: "Épaules postérieures", name: "Face pull (corde)", machine: "Poulie haute + corde", muscle: "Deltoïdes postérieurs · Coiffe des rotateurs", sets: 3, reps: "15", charge_s12: "15 kg", charge_s34: "17,5 kg", repos: "1'00", tips: "Coudes hauts · Tirer vers le front en écartant la corde · Charge à ajuster" },
   { id: "reverse-fly", categorie: "tirage", groupe: "Épaules postérieures", name: "Oiseau machine (Reverse Fly)", machine: "Technogym Selection Rear Delt", muscle: "Deltoïdes postérieurs · Rhomboïdes", sets: 3, reps: "15", charge_s12: "15 kg", charge_s34: "20 kg", repos: "1'00", tips: "Bras à hauteur des épaules max · Serrer les omoplates" },
   { id: "reverse-fly-db", categorie: "tirage", groupe: "Épaules postérieures", name: "Oiseau haltères (buste penché)", machine: "Haltères + buste penché", muscle: "Deltoïdes postérieurs", sets: 3, reps: "15", charge_s12: "6 kg", charge_s34: "8 kg", repos: "1'00", tips: "Buste ~45° · Tempo lent · Ne pas balancer" },
-
-  // Biceps
-  { id: "biceps-curl-db", categorie: "tirage", groupe: "Biceps", name: "Curl biceps haltères (alternés)", machine: "Haltères Technogym (rack libre)", muscle: "Biceps", sets: 3, reps: "12/bras", charge_s12: "8 kg", charge_s34: "10 kg", repos: "1'00", tips: "Debout, pas d'élan · Descente lente (2s)" },
+  { id: "biceps-machine", categorie: "tirage", groupe: "Biceps", name: "Curl pupitre machine", machine: "Machine pupitre (Arm Curl)", muscle: "Biceps", sets: 3, reps: "12", charge_s12: "10 kg", charge_s34: "12,5 kg", repos: "1'00", tips: "Bras calés · Contrôle · Ne pas décoller les coudes" },
+  { id: "hammer-curl", categorie: "tirage", groupe: "Biceps", name: "Curl marteau haltères", machine: "Haltères (rack libre)", muscle: "Biceps · Brachial · Avant-bras", sets: 3, reps: "8-12", charge_s12: "10 kg", charge_s34: "12 kg", repos: "1'00", tips: "Prise neutre · Pas d'élan · Descente lente" },
+  { id: "biceps-curl-db", categorie: "tirage", groupe: "Biceps", name: "Curl biceps haltères (alternés)", machine: "Haltères (rack libre)", muscle: "Biceps", sets: 3, reps: "12/bras", charge_s12: "8 kg", charge_s34: "10 kg", repos: "1'00", tips: "Debout, pas d'élan · Descente lente (2s)" },
   { id: "biceps-curl-cable", categorie: "tirage", groupe: "Biceps", name: "Curl biceps poulie basse", machine: "Poulie basse + barre", muscle: "Biceps", sets: 3, reps: "12", charge_s12: "20 kg", charge_s34: "25 kg", repos: "1'00", tips: "Coudes fixes · Amplitude complète" },
-  { id: "biceps-machine", categorie: "tirage", groupe: "Biceps", name: "Curl pupitre machine", machine: "Technogym Selection Arm Curl", muscle: "Biceps", sets: 3, reps: "12", charge_s12: "20 kg", charge_s34: "25 kg", repos: "1'00", tips: "Bras calés · Contrôle · Ne pas décoller les coudes" },
-
-  // ===== GAINAGE (commun aux deux séances) =====
-  { id: "plank", categorie: "both", groupe: "Gainage", name: "Gainage (planche)", machine: "Au sol (tapis)", muscle: "Sangle abdominale", sets: 3, reps: "30-40s", charge_s12: "PDC", charge_s34: "PDC", repos: "0'45", tips: "Face + côté D + côté G · Bassin neutre" },
-  { id: "plank-lateral", categorie: "both", groupe: "Gainage", name: "Gainage latéral", machine: "Au sol (tapis)", muscle: "Obliques", sets: 3, reps: "20-30s/côté", charge_s12: "PDC", charge_s34: "PDC", repos: "0'45", tips: "Corps aligné · Hanches hautes" },
-  { id: "plank-dynamic", categorie: "both", groupe: "Gainage", name: "Gainage dynamique (mountain climbers)", machine: "Au sol (tapis)", muscle: "Abdominaux · Cardio", sets: 3, reps: "30s", charge_s12: "PDC", charge_s34: "PDC", repos: "0'45", tips: "Rythme contrôlé · Dos plat" },
+  { id: "hyperextension", categorie: "tirage", groupe: "Lombaires", name: "Hyperextension 45°", machine: "Banc à lombaires 45°", muscle: "Lombaires · Fessiers · Ischios", sets: 3, reps: "12", charge_s12: "10 kg", charge_s34: "12,5 kg", repos: "1'00", tips: "Montée contrôlée · S'arrêter dans l'alignement du corps (ne pas cambrer)" },
+  // ===== JAMBES =====
+  { id: "hack-squat", categorie: "jambes", groupe: "Quadriceps", name: "Hack squat", machine: "Machine hack squat", muscle: "Quadriceps · Fessiers", sets: 3, reps: "8-12", charge_s12: "125 kg", charge_s34: "130 kg", repos: "2'00", tips: "Échauffement 60 kg × 12 · Dos plaqué · Genoux dans l'axe des pieds" },
+  { id: "leg-press", categorie: "jambes", groupe: "Quadriceps", name: "Presse à cuisses 45°", machine: "Presse 45° (pieds écartés)", muscle: "Quadriceps · Fessiers · Adducteurs", sets: 3, reps: "8-12", charge_s12: "120 kg", charge_s34: "125 kg", repos: "2'00", tips: "Bas du dos plaqué · Ne pas verrouiller les genoux" },
+  { id: "sldl", categorie: "jambes", groupe: "Ischios", name: "Soulevé de terre jambes tendues haltères", machine: "Haltères", muscle: "Ischios · Fessiers", sets: 3, reps: "10", charge_s12: "14 kg/main", charge_s34: "16 kg/main", repos: "1'30", tips: "Dos plat · Genoux légèrement fléchis · Descendre à mi-tibia · Rester léger (dos en convalescence)" },
+  { id: "leg-curl-seated", categorie: "jambes", groupe: "Ischios", name: "Leg curl assis", machine: "Machine leg curl assis", muscle: "Ischios", sets: 3, reps: "8-12", charge_s12: "30 kg", charge_s34: "35 kg", repos: "1'00", tips: "Alternative sans charge sur le dos · Contrôler le retour" },
+  { id: "hip-thrust", categorie: "jambes", groupe: "Fessiers", name: "Hip thrust machine", machine: "Machine hip thrust", muscle: "Fessiers · Ischios", sets: 3, reps: "12", charge_s12: "40 kg", charge_s34: "45 kg", repos: "1'30", tips: "Bassin en rétroversion · Ne pas cambrer en haut · Charge à ajuster" },
+  { id: "glute-bridge", categorie: "jambes", groupe: "Fessiers", name: "Pont fessier au sol", machine: "Au sol (tapis)", muscle: "Fessiers", sets: 3, reps: "15", charge_s12: "PDC", charge_s34: "PDC", repos: "1'00", tips: "Bassin en rétroversion · Serrer 2s en haut" },
+  { id: "hip-abduction", categorie: "jambes", groupe: "Fessiers", name: "Abduction hanche machine", machine: "Machine abduction", muscle: "Moyen fessier", sets: 3, reps: "12", charge_s12: "55 kg", charge_s34: "60 kg", repos: "1'00", tips: "Buste droit · Contrôler le retour" },
+  { id: "leg-curl-lying", categorie: "jambes", groupe: "Ischios (isolation)", name: "Leg curl allongé", machine: "Machine leg curl allongé", muscle: "Ischios", sets: 3, reps: "12", charge_s12: "30 kg", charge_s34: "32,5 kg", repos: "1'00", tips: "Hanches plaquées · Descente lente" },
+  { id: "leg-ext", categorie: "jambes", groupe: "Quadriceps (isolation)", name: "Leg extension", machine: "Machine leg extension", muscle: "Quadriceps", sets: 3, reps: "8-12", charge_s12: "50 kg", charge_s34: "52,5 kg", repos: "1'00", tips: "Pause 1s en haut · Descente contrôlée" },
+  { id: "calf-seated", categorie: "jambes", groupe: "Mollets", name: "Mollets assis machine", machine: "Machine mollets assis", muscle: "Mollets (soléaire)", sets: 3, reps: "12", charge_s12: "22,5 kg", charge_s34: "25 kg", repos: "1'00", tips: "Amplitude complète · Pause en bas" },
+  // ===== GAINAGE (commun à toutes les séances) =====
+  { id: "dead-bug", categorie: "both", groupe: "Gainage", name: "Dead bug", machine: "Au sol (tapis)", muscle: "Transverse · Abdos profonds", sets: 3, reps: "10/côté", charge_s12: "PDC", charge_s34: "PDC", repos: "0'45", tips: "Bas du dos plaqué au sol · Expirer en allongeant bras et jambe" },
+  { id: "plank", categorie: "both", groupe: "Gainage", name: "Gainage (planche)", machine: "Au sol (tapis)", muscle: "Sangle abdominale", sets: 3, reps: "40s", charge_s12: "PDC", charge_s34: "PDC", repos: "0'45", tips: "Bassin neutre · Ventre rentré" },
+  { id: "plank-lateral", categorie: "both", groupe: "Gainage", name: "Gainage latéral", machine: "Au sol (tapis)", muscle: "Obliques", sets: 2, reps: "30s/côté", charge_s12: "PDC", charge_s34: "PDC", repos: "0'45", tips: "Corps aligné · Hanches hautes" },
+  { id: "plank-dynamic", categorie: "both", groupe: "Gainage", name: "Gainage dynamique (mountain climbers)", machine: "Au sol (tapis)", muscle: "Abdominaux · Cardio", sets: 3, reps: "30s", charge_s12: "PDC", charge_s34: "PDC", repos: "0'45", tips: "Rythme contrôlé · Dos plat · Sollicite le psoas : à éviter si tension" },
 ];
 
 // Composition par défaut de chaque séance (liste d'identifiants du catalogue).
 const DEFAULT_COMPOSITION = {
-  poussee: ["chest-press", "incline-press", "pec-fly", "lat-raise-db", "triceps-rope", "plank"],
-  tirage: ["lat-pulldown", "seated-row", "low-row", "reverse-fly", "biceps-curl-db", "plank"],
+  poussee: ["bench-press-bar", "incline-press-db", "shoulder-press", "pec-fly", "lat-raise-cable", "triceps-rope", "triceps-alt-ext"],
+  tirage: ["lat-pulldown", "seated-row", "row-db", "face-pull", "biceps-machine", "hammer-curl", "hyperextension"],
+  jambes: ["hack-squat", "sldl", "hip-thrust", "leg-curl-lying", "leg-ext", "calf-seated", "dead-bug", "plank", "plank-lateral"],
 };
 
 // ---- CONFIG ----
@@ -82,12 +91,14 @@ const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyhpRzNSm3900H
 
 // ---- STATE ----
 let currentWeekOffset = 0;
-let currentSession = "poussee";
+let currentSession = "tirage";
 
 let catalog = CATALOG_DEFAULT.slice();        // catalogue actif (par défaut ou distant)
 let catalogById = {};                          // index id -> exercice
-const sessionExercises = { poussee: [], tirage: [] };  // exercices résolus affichés
-const sessionCompIds = { poussee: [], tirage: [] };    // identifiants effectivement affichés
+const SESSION_KEYS = ["tirage", "poussee", "jambes"];
+const SESSION_LABELS = { poussee: "Poussée", tirage: "Tirage", jambes: "Jambes" };
+const sessionExercises = { poussee: [], tirage: [], jambes: [] };  // exercices résolus affichés
+const sessionCompIds = { poussee: [], tirage: [], jambes: [] };    // identifiants effectivement affichés
 
 // Historique (dataviz)
 let historyRows = [];        // lignes brutes (une par série) provenant du Sheet
@@ -138,6 +149,13 @@ function buildCatalogIndex() {
 // Charge le catalogue distant (onglet "Catalogue") si disponible, sinon garde
 // le cache local ou le repli intégré. Ne bloque jamais l'appli.
 async function loadCatalog() {
+  // Nouveau programme → on repart des compositions par défaut.
+  if (localStorage.getItem('program-version') !== PROGRAM_VERSION) {
+    SESSION_KEYS.forEach(k => localStorage.removeItem(`composition-${k}`));
+    localStorage.removeItem('catalogue-cache');
+    localStorage.setItem('program-version', PROGRAM_VERSION);
+  }
+
   const cached = localStorage.getItem('catalogue-cache');
   if (cached) {
     try {
@@ -153,7 +171,11 @@ async function loadCatalog() {
     const res = await fetch(`${GOOGLE_SHEET_URL}?action=catalogue`);
     const json = await res.json();
     if (json && json.status === "ok" && Array.isArray(json.catalogue) && json.catalogue.length) {
-      catalog = json.catalogue;
+      // L'onglet Catalogue fait foi pour les exercices qu'il contient ; les
+      // exercices intégrés absents de l'onglet (ex. séance Jambes) sont ajoutés
+      // pour qu'aucune séance ne se retrouve vide.
+      const remoteIds = new Set(json.catalogue.map(ex => ex.id));
+      catalog = json.catalogue.concat(CATALOG_DEFAULT.filter(ex => !remoteIds.has(ex.id)));
       localStorage.setItem('catalogue-cache', JSON.stringify(catalog));
       buildCatalogIndex();
     }
@@ -225,8 +247,9 @@ function renderWeek() {
       rest: "REPOS",
       push: "MUSCU",
       pull: "MUSCU",
+      legs: "MUSCU",
       cardio: "CARDIO",
-      run: "COURSE"
+      run: "LIBRE"
     };
 
     card.innerHTML = `
@@ -243,6 +266,13 @@ function renderWeek() {
       </div>
       <div class="day-badge">${typeLabels[item.type]}</div>
     `;
+
+    // Un jour de muscu ouvre directement la séance correspondante du carnet.
+    if (item.session) {
+      card.classList.add('clickable');
+      card.title = "Ouvrir la séance dans le carnet";
+      card.onclick = () => { showView('carnet'); showSession(item.session); };
+    }
 
     grid.appendChild(card);
   });
@@ -555,13 +585,12 @@ async function saveSession() {
 // Construit la charge utile lisible et l'envoie à l'application Apps Script.
 async function sendToGoogleSheet(date, data) {
   const exercises = sessionExercises[currentSession];
-  const sessionLabels = { poussee: "Poussée", tirage: "Tirage" };
 
   const payload = {
     timestamp: new Date().toISOString(),
     date: date,
     session: currentSession,
-    sessionLabel: sessionLabels[currentSession] || currentSession,
+    sessionLabel: SESSION_LABELS[currentSession] || currentSession,
     exercises: exercises.map((ex, idx) => {
       const d = data[ex.id] || { checked: false, sets: [] };
       return {
@@ -757,7 +786,9 @@ function groupBySession() {
 }
 
 function sessionColor(session) {
-  return /tir/i.test(session) ? '#2e86c1' : '#e67e22';
+  if (/tir/i.test(session)) return '#2e86c1';
+  if (/jamb/i.test(session)) return '#16a085';
+  return '#e67e22';
 }
 
 function makeChart(id, config) {
@@ -898,10 +929,20 @@ async function init() {
 
   await loadCatalog();
 
+  const rule = document.getElementById('progression-rule');
+  if (rule) rule.textContent = PROGRESSION_RULE;
+
   renderWeek();
-  renderExercises('poussee');
-  renderExercises('tirage');
-  loadSessionData();
+  SESSION_KEYS.forEach(k => renderExercises(k));
+  showSession(defaultSession());
+}
+
+// Séance du jour, sinon la prochaine séance de muscu de la semaine.
+function defaultSession() {
+  const today = (new Date().getDay() + 6) % 7; // 0 = lundi
+  const muscu = PLANNING.filter(p => p.session);
+  const next = muscu.find(p => p.day >= today) || muscu[0];
+  return next ? next.session : "poussee";
 }
 
 document.addEventListener('DOMContentLoaded', init);
